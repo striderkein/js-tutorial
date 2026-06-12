@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2章 流れをあやつる — ゼロからのJavaScriptノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;700&family=M+PLUS+1+Code:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <a href="index.html">📓 ゼロからのJavaScriptノート</a>
+    <span class="crumb">第2章 / 全7章</span>
+  </header>
+
+  <section class="chapter-hero">
+    <div class="chapter-no">02</div>
+    <div class="chapter-label">CHAPTER 02</div>
+    <h1>流れをあやつる —<br><span class="marker">条件分岐・ループ・関数</span></h1>
+    <p class="chapter-lead">
+      第1章のプログラムは上から下へ一直線でした。この章では「条件によって枝分かれする」
+      「同じことを繰り返す」「ひとまとまりの処理に名前をつける」— プログラムの三大武器を手に入れます。
+    </p>
+    <div class="chapter-meta"><span>⏱ 約45分</span><span>📚 前提: 第1章</span></div>
+  </section>
+
+  <h2>比較してみる — 真偽値の出どころ</h2>
+  <p>
+    第1章で <code>true</code> / <code>false</code> という値を紹介しました。
+    この値は<strong>比較</strong>から生まれます。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const age = 20;
+
+console.log(age >= 18);   // 18以上？
+console.log(age < 18);    // 18未満？
+console.log(age === 20);  // ちょうど20？（イコール3つ！）
+console.log(age !== 20);  // 20ではない？</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: イコールは3つ重ねる</span>
+    <p>
+      「等しい」は <code>===</code> とイコール<strong>3つ</strong>。1つの <code>=</code> は「変数に入れる」という
+      別の意味でしたね。2つの <code>==</code> も存在しますが、<code>"5" == 5</code> が true になるなど
+      ゆるすぎて事故のもと。<strong>現場では === 一択</strong>です。
+    </p>
+  </div>
+
+  <h2>if — もしも、の枝分かれ</h2>
+  <p>
+    <code>if (条件) { ... }</code> は「条件が true のときだけ、波カッコの中を実行しろ」という命令です。
+    <code>else</code>（それ以外なら）をつなげることもできます。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const temperature = 31;   // 数字を変えて実行してみよう
+
+if (temperature >= 30) {
+  console.log("真夏日です。水分補給！");
+} else if (temperature >= 20) {
+  console.log("過ごしやすい気温です");
+} else {
+  console.log("上着があるといいかも");
+}</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <p>
+    条件は <code>&amp;&amp;</code>（かつ）、<code>||</code>（または）で組み合わせられます。
+    <code>age >= 13 &amp;&amp; age < 20</code> なら「13歳以上、かつ20歳未満」つまりティーンエイジャー。
+  </p>
+
+  <h2>ループ — 繰り返しはコンピュータの得意技</h2>
+  <p>
+    同じ処理を1000回書くのは人間には無理ですが、コンピュータには一瞬です。
+    <code>for</code> 文は「カウンタを進めながら繰り返す」定番の書き方です。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// for 文の3つのパーツ</div>
+    <pre><span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < <span class="num">5</span>; i++) {
+<span class="cm">//   ① 最初に1回   ② 続ける条件  ③ 毎回最後に（i++ は「iを1増やす」）</span>
+  console.<span class="fn">log</span>(i);
+}</pre>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+for (let i = 1; i <= 5; i++) {
+  console.log(`${i}回目のあいさつ: こんにちは！`);
+}
+
+// 1から10までの合計を計算してみる
+let sum = 0;
+for (let i = 1; i <= 10; i++) {
+  sum = sum + i;   // sum += i; とも書ける
+}
+console.log(`1〜10の合計: ${sum}`);</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note aside">
+    <span class="note-title">補足: i ってなに？</span>
+    <p>
+      ループのカウンタ変数は伝統的に <code>i</code>（index の i）と名付けます。
+      ここは <code>const</code> ではなく <code>let</code>。毎回値が変わる（増えていく）からです。
+    </p>
+  </div>
+
+  <h2>関数 — 処理に名前をつける</h2>
+  <p>
+    ここからがこの章の本番です。<strong>関数（かんすう）とは、ひとまとまりの処理に名前をつけたもの</strong>。
+    一度作れば、名前を呼ぶだけで何度でも使えます。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// 関数の解剖図</div>
+    <pre><span class="kw">function</span> <span class="fn">greet</span>(name) {        <span class="cm">// name は「引数」: 関数への入力</span>
+  <span class="kw">return</span> <span class="st">`こんにちは、${name}さん`</span>;  <span class="cm">// return は「戻り値」: 関数からの出力</span>
+}
+
+<span class="kw">const</span> message = <span class="fn">greet</span>(<span class="st">"やまだ"</span>);   <span class="cm">// 呼び出すと、return の値が返ってくる</span>
+console.<span class="fn">log</span>(message);             <span class="cm">// → こんにちは、やまださん</span></pre>
+  </div>
+
+  <p>
+    関数は<strong>自動販売機</strong>だと思ってください。お金（引数）を入れると、ジュース（戻り値）が出てくる。
+    中の仕組みを知らなくても、入力と出力さえ分かれば使えます。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+function taxIncluded(price) {
+  return Math.floor(price * 1.1);  // Math.floor = 小数点切り捨て
+}
+
+console.log(taxIncluded(100));
+console.log(taxIncluded(2980));
+console.log(`税込${taxIncluded(550)}円`);</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <h2>アロー関数 — 現代の書き方</h2>
+  <p>
+    関数にはもうひとつの書き方があります。<code>=&gt;</code>（矢印）を使う<strong>アロー関数</strong>です。
+    意味はほぼ同じですが、<strong>React のコードはほぼ100%こちらの書き方</strong>なので、必ず読めるようになりましょう。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// 同じ関数を3通りで書くと…</div>
+    <pre><span class="cm">// ① function 宣言</span>
+<span class="kw">function</span> <span class="fn">double</span>(n) {
+  <span class="kw">return</span> n * <span class="num">2</span>;
+}
+
+<span class="cm">// ② アロー関数（変数に入れる）</span>
+<span class="kw">const</span> double = (n) => {
+  <span class="kw">return</span> n * <span class="num">2</span>;
+};
+
+<span class="cm">// ③ アロー関数の省略形: 中身が1行なら { } と return を省ける</span>
+<span class="kw">const</span> double = (n) => n * <span class="num">2</span>;</pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: ③の省略形は「読み方」を丸暗記</span>
+    <p>
+      <code>(n) =&gt; n * 2</code> は「<strong>n を受け取って、n * 2 を返す</strong>」と読みます。
+      矢印の左が入力、右が出力。return が見えなくても返しています。
+      この読み方さえ身につけば、React のコードの見た目の怖さが半分消えます。
+    </p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const double = (n) => n * 2;
+const isAdult = (age) => age >= 18;
+const fullName = (last, first) => `${last} ${first}`;
+
+console.log(double(21));
+console.log(isAdult(15));
+console.log(fullName("佐藤", "花子"));</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <h2>練習問題</h2>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 2-1</span>
+      <p>
+        定番問題 <strong>FizzBuzz</strong>。1から15まで数えて、3の倍数なら <code>Fizz</code>、
+        5の倍数なら <code>Buzz</code>、両方の倍数なら <code>FizzBuzz</code>、それ以外は数をそのまま表示してください。
+        ヒント: 「3の倍数」は <code>i % 3 === 0</code>（3で割った余りが0）。判定の順番に注意！
+      </p>
+      <div class="demo">
+        <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">解答らん</span></div>
+        <textarea spellcheck="false">
+for (let i = 1; i <= 15; i++) {
+  // ここに if / else if / else を書こう
+}</textarea>
+        <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+        <pre class="demo-console"></pre>
+      </div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <div class="code-block"><pre><span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i <= <span class="num">15</span>; i++) {
+  <span class="kw">if</span> (i % <span class="num">3</span> === <span class="num">0</span> && i % <span class="num">5</span> === <span class="num">0</span>) {
+    console.<span class="fn">log</span>(<span class="st">"FizzBuzz"</span>);
+  } <span class="kw">else if</span> (i % <span class="num">3</span> === <span class="num">0</span>) {
+    console.<span class="fn">log</span>(<span class="st">"Fizz"</span>);
+  } <span class="kw">else if</span> (i % <span class="num">5</span> === <span class="num">0</span>) {
+    console.<span class="fn">log</span>(<span class="st">"Buzz"</span>);
+  } <span class="kw">else</span> {
+    console.<span class="fn">log</span>(i);
+  }
+}</pre></div>
+        <p>
+          「両方の倍数」を<strong>最初に</strong>判定するのがポイント。
+          <code>i % 3 === 0</code> を先に書くと、15 が Fizz と表示されてしまいます
+          （if は上から順に、最初に当たった1つしか実行されないため）。
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 2-2</span>
+      <p>
+        BMI（体重kg ÷ 身長mの2乗）を計算するアロー関数 <code>bmi</code> を作って、
+        身長 1.7m・体重 65kg の結果を表示してください。
+        ヒント: 「2乗」は <code>height * height</code> でOK。
+      </p>
+      <div class="demo">
+        <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">解答らん</span></div>
+        <textarea spellcheck="false">
+const bmi = (weight, height) => 0; // 0 を正しい計算式に直そう
+
+console.log(bmi(65, 1.7));</textarea>
+        <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+        <pre class="demo-console"></pre>
+      </div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <div class="code-block"><pre><span class="kw">const</span> bmi = (weight, height) => weight / (height * height);
+
+console.<span class="fn">log</span>(<span class="fn">bmi</span>(<span class="num">65</span>, <span class="num">1.7</span>));  <span class="cm">// → 22.49...</span></pre></div>
+        <p>小数点を丸めたければ <code>Math.round(bmi(65, 1.7) * 10) / 10</code> のようにします。</p>
+      </div>
+    </details>
+  </div>
+
+  <section class="summary">
+    <h2>この章のまとめ</h2>
+    <ul>
+      <li>比較（<code>===</code> <code>!==</code> <code>&gt;=</code> など）は真偽値を生む。<strong>等しいはイコール3つ</strong></li>
+      <li><code>if / else if / else</code> で枝分かれ。上から順に最初の1つだけ実行</li>
+      <li><code>for (let i = 0; i &lt; n; i++)</code> で繰り返し</li>
+      <li>関数 = 処理の自動販売機。<strong>引数が入力、return が出力</strong></li>
+      <li><code>(n) =&gt; n * 2</code> は「n を受け取って n * 2 を返す」。<strong>React はこの書き方だらけ</strong></li>
+    </ul>
+  </section>
+
+  <div class="done-row">
+    <button class="done-btn" data-chapter="ch02">この章を読み終えた</button>
+  </div>
+
+  <nav class="pager">
+    <a href="ch01.html">
+      <span class="pager-dir">← PREV</span>
+      <span class="pager-title">第1章 はじめの一歩</span>
+    </a>
+    <a class="next" href="ch03.html">
+      <span class="pager-dir">NEXT →</span>
+      <span class="pager-title">第3章 データのまとまり</span>
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <span>ゼロからのJavaScriptノート</span>
+    <span><a href="index.html">もくじへ戻る</a></span>
+  </footer>
+
+</div>
+<script defer src="assets/tutorial.js"></script>
+</body>
+</html>

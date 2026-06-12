@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ゼロからのJavaScriptノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;700&family=M+PLUS+1+Code:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <a href="index.html">📓 ゼロからのJavaScriptノート</a>
+    <span class="crumb">全7章 / ブラウザだけで始められる</span>
+  </header>
+
+  <section class="home-hero">
+    <div class="big-js">JS</div>
+    <div class="chapter-label">A STUDY NOTEBOOK OF JAVASCRIPT</div>
+    <h1>ゼロから始めて、<br><span class="marker">React と NestJS が「読める」</span><br>ところまで行くノート。</h1>
+    <p class="home-lead">
+      プログラミングがはじめてでも大丈夫。最初に必要なのはブラウザだけ。
+      バニラJS（何も足さない素のJavaScript）で基礎を固めて、
+      最後の章では現場で使われている React と NestJS のコードを一緒に読み解きます。
+    </p>
+    <div class="goal-strip">
+      <span class="goal-chip">バニラJS</span>
+      <span class="goal-arrow">→</span>
+      <span class="goal-chip">DOM・非同期</span>
+      <span class="goal-arrow">→</span>
+      <span class="goal-chip">class・モジュール</span>
+      <span class="goal-arrow">→</span>
+      <span class="goal-chip is-goal">React / NestJS を読む</span>
+    </div>
+  </section>
+
+  <section class="toc">
+    <h2>もくじ</h2>
+    <ul class="toc-list">
+      <li>
+        <a class="toc-card" href="ch01.html" data-chapter="ch01">
+          <span class="toc-no">01</span>
+          <span>
+            <span class="toc-title">はじめの一歩 — 値・変数・console.log</span>
+            <span class="toc-desc">プログラムとは何か。ブラウザを電卓兼メモ帳にして、最初の一行を動かす。</span>
+            <span class="toc-time">⏱ 約30分</span>
+          </span>
+          <span class="toc-check">✓ 完了</span>
+        </a>
+      </li>
+      <li>
+        <a class="toc-card" href="ch02.html" data-chapter="ch02">
+          <span class="toc-no">02</span>
+          <span>
+            <span class="toc-title">流れをあやつる — 条件分岐・ループ・関数</span>
+            <span class="toc-desc">if と for でプログラムに「判断」と「繰り返し」を教え、関数で名前をつける。</span>
+            <span class="toc-time">⏱ 約45分</span>
+          </span>
+          <span class="toc-check">✓ 完了</span>
+        </a>
+      </li>
+      <li>
+        <a class="toc-card" href="ch03.html" data-chapter="ch03">
+          <span class="toc-no">03</span>
+          <span>
+            <span class="toc-title">データのまとまり — 配列とオブジェクト</span>
+            <span class="toc-desc">map・filter・分割代入・スプレッド構文。React 読解にいちばん効く章。</span>
+            <span class="toc-time">⏱ 約60分</span>
+          </span>
+          <span class="toc-check">✓ 完了</span>
+        </a>
+      </li>
+      <li>
+        <a class="toc-card" href="ch04.html" data-chapter="ch04">
+          <span class="toc-no">04</span>
+          <span>
+            <span class="toc-title">ページを動かす — DOMとイベント</span>
+            <span class="toc-desc">ボタンを押したら何かが起こる。Webページを JS から操作する仕組み。</span>
+            <span class="toc-time">⏱ 約60分</span>
+          </span>
+          <span class="toc-check">✓ 完了</span>
+        </a>
+      </li>
+      <li>
+        <a class="toc-card" href="ch05.html" data-chapter="ch05">
+          <span class="toc-no">05</span>
+          <span>
+            <span class="toc-title">待つ技術 — 非同期処理と fetch</span>
+            <span class="toc-desc">Promise と async/await。サーバーからデータを取ってくる、Webアプリの心臓部。</span>
+            <span class="toc-time">⏱ 約60分</span>
+          </span>
+          <span class="toc-check">✓ 完了</span>
+        </a>
+      </li>
+      <li>
+        <a class="toc-card" href="ch06.html" data-chapter="ch06">
+          <span class="toc-no">06</span>
+          <span>
+            <span class="toc-title">部品に分ける — class・モジュール・Node.js</span>
+            <span class="toc-desc">大きなプログラムを部品に分ける道具たち。ここでブラウザの外（Node.js）へ。</span>
+            <span class="toc-time">⏱ 約50分</span>
+          </span>
+          <span class="toc-check">✓ 完了</span>
+        </a>
+      </li>
+      <li>
+        <a class="toc-card" href="ch07.html" data-chapter="ch07">
+          <span class="toc-no">07</span>
+          <span>
+            <span class="toc-title">卒業制作 — React と NestJS を「読む」</span>
+            <span class="toc-desc">これまでの知識だけを武器に、本物の React / NestJS コードを読み解く。</span>
+            <span class="toc-time">⏱ 約60分</span>
+          </span>
+          <span class="toc-check">✓ 完了</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="principles">
+    <div class="principle">
+      <div class="p-no">心得 01</div>
+      <h3>写して、壊す</h3>
+      <p>コードは必ず自分で実行する。動いたら、わざと書き換えて壊してみる。エラーは敵じゃなくてヒント。</p>
+    </div>
+    <div class="principle">
+      <div class="p-no">心得 02</div>
+      <h3>全部覚えなくていい</h3>
+      <p>構文は忘れて当たり前。「こういう道具があったな」と思い出せれば、調べ方はこのノートが教える。</p>
+    </div>
+    <div class="principle">
+      <div class="p-no">心得 03</div>
+      <h3>読めれば書ける</h3>
+      <p>このノートのゴールは「読める」こと。人のコードが読めるようになれば、書く力は後から必ずついてくる。</p>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>ゼロからのJavaScriptノート</span>
+    <span>進捗はこのブラウザに保存されます</span>
+  </footer>
+
+</div>
+<script defer src="assets/tutorial.js"></script>
+</body>
+</html>

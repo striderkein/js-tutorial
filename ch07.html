@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第7章 卒業制作 — ゼロからのJavaScriptノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;700&family=M+PLUS+1+Code:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <a href="index.html">📓 ゼロからのJavaScriptノート</a>
+    <span class="crumb">第7章 / 全7章</span>
+  </header>
+
+  <section class="chapter-hero">
+    <div class="chapter-no">07</div>
+    <div class="chapter-label">FINAL CHAPTER</div>
+    <h1>卒業制作 —<br><span class="marker">React と NestJS を「読む」</span></h1>
+    <p class="chapter-lead">
+      新しい構文はもう出てきません。この章でやるのは、
+      <strong>第1〜6章で手に入れた道具だけを使って、本物のコードを読み解くこと</strong>。
+      「呪文に見えていたもの」が「知っている部品の組み合わせ」に変わる瞬間を体験してください。
+    </p>
+    <div class="chapter-meta"><span>⏱ 約60分</span><span>📚 前提: 第1〜6章ぜんぶ</span></div>
+  </section>
+
+  <h2>読む前の心がまえ</h2>
+  <p>
+    プロでも、知らないコードを上から全部理解しながら読んだりしません。コツは3つです。
+  </p>
+  <ul>
+    <li><strong>import は部品リスト</strong>。眺めるだけで本文へ進む（第6章）</li>
+    <li><strong>知らない名前は「そういう道具」と仮置き</strong>して、全体の流れを先につかむ</li>
+    <li>分解すると、必ず<strong>知っている文法（関数・オブジェクト・map・await）</strong>に行き着く</li>
+  </ul>
+
+  <h2>React 編 ①: コンポーネント = 関数</h2>
+  <p>
+    React の正体は一言でいえます。
+    <strong>「画面の部品（コンポーネント）を、JS の関数として書く」</strong>仕組みです。
+    まずは最小の React コードから。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// Hello.jsx — 最小の React コンポーネント</div>
+    <pre><span class="kw">function</span> <span class="fn">Hello</span>(props) {
+  <span class="kw">return</span> &lt;h1&gt;こんにちは、{props.name}さん&lt;/h1&gt;;
+}
+
+<span class="cm">// 使うとき: &lt;Hello name="たなか" /&gt;</span></pre>
+  </div>
+
+  <p>読み解きましょう。</p>
+  <ul>
+    <li><code>function Hello(...)</code> — ただの<strong>関数宣言</strong>（第2章）</li>
+    <li><code>return &lt;h1&gt;...&lt;/h1&gt;</code> — HTML に見えるこれは <strong>JSX</strong> という拡張記法。
+      「この関数は<strong>この見た目を返す</strong>」と読めばOK</li>
+    <li><code>{props.name}</code> — JSX 内の波カッコは<strong>テンプレートリテラルの <code>${...}</code> と同じ「埋め込み」</strong>（第1章）。
+      <code>props</code> は関数の<strong>引数</strong>で、中身はオブジェクト（第3章）</li>
+  </ul>
+
+  <div class="note">
+    <span class="note-title">先生メモ: JSX はブラウザに届く前に変換される</span>
+    <p>
+      「HTML を JS に書くなんて反則では？」— その通りで、JSX のままではブラウザは動かせません。
+      ビルドツールが <code>&lt;h1&gt;...&lt;/h1&gt;</code> を「h1 要素を作れ」という普通の JS の関数呼び出しに変換します。
+      第4章でやった <code>document.createElement("h1")</code> を、書きやすくしたものだと思えば正体がつかめます。
+    </p>
+  </div>
+
+  <h2>React 編 ②: useState — 状態と画面の自動同期</h2>
+  <p>
+    第4章のカウンターを思い出してください。<code>count</code> を変えるたびに、
+    <strong>自分の手で</strong> <code>textContent</code> を書き換えていましたね。あれの React 版がこちら。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// Counter.jsx — React のカウンター</div>
+    <pre><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="st">"react"</span>;
+
+<span class="kw">function</span> <span class="fn">Counter</span>() {
+  <span class="kw">const</span> [count, setCount] = <span class="fn">useState</span>(<span class="num">0</span>);
+
+  <span class="kw">return</span> (
+    &lt;button onClick={() => <span class="fn">setCount</span>(count + <span class="num">1</span>)}&gt;
+      カウント: {count}
+    &lt;/button&gt;
+  );
+}</pre>
+  </div>
+
+  <p>1行ずつ、全部知っている文法です。</p>
+  <ul>
+    <li><code>import { useState }</code> — <strong>名前つき import</strong>（第6章）</li>
+    <li><code>const [count, setCount] = useState(0)</code> — <strong>配列の分割代入</strong>（第3章）！
+      useState は「現在の値」と「値を変える関数」の2個入り配列を返す関数です</li>
+    <li><code>onClick={...}</code> — <code>addEventListener("click", ...)</code> の React 流（第4章）。
+      渡しているのは<strong>アロー関数</strong>（第2章）</li>
+    <li><code>setCount(count + 1)</code> を呼ぶと… <strong>画面の {count} が自動で更新されます</strong>。
+      手動で textContent を書き換える作業が消えた！これが React を使う理由です</li>
+  </ul>
+
+  <h2>React 編 ③: 一覧表示は map</h2>
+  <p>「データの配列を、画面の部品の配列に<strong>変換</strong>する」— もうお分かりですね、map（第3章）です。</p>
+
+  <div class="code-block">
+    <div class="code-caption">// UserList.jsx — 現場で毎日見る形</div>
+    <pre><span class="kw">function</span> <span class="fn">UserList</span>({ users }) {          <span class="cm">// 引数の位置で分割代入（第3章）</span>
+  <span class="kw">return</span> (
+    &lt;ul&gt;
+      {users.<span class="fn">map</span>((user) => (         <span class="cm">// 配列 → JSXの配列 に変換（第3章）</span>
+        &lt;li key={user.id}&gt;{user.name}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</pre>
+  </div>
+
+  <div class="note aside">
+    <span class="note-title">補足: key って？</span>
+    <p>
+      <code>key</code> は React が「どの行がどのデータか」を見分けるための目印です。
+      一覧を map で描くときは必ずつける決まり、とだけ覚えておけば読むのに困りません。
+    </p>
+  </div>
+
+  <h2>寄り道: 型注釈の読み飛ばし方</h2>
+  <p>
+    ここから先の NestJS（と現場の React も）は <strong>TypeScript</strong> という「JS に型のメモを足した言語」で書かれています。
+    本格的な学習は次の教材に譲りますが、<strong>読み飛ばし方</strong>だけ覚えれば今日から読めます。
+    ルール: <strong><code>: 型名</code> の部分は「中身の種類のメモ」。消して読めば JS</strong>。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// TypeScript → 型を消せば見慣れたJS</div>
+    <pre><span class="cm">// TypeScript</span>
+<span class="kw">function</span> <span class="fn">taxIncluded</span>(price: number): number {
+  <span class="kw">return</span> Math.<span class="fn">floor</span>(price * <span class="num">1.1</span>);
+}
+
+<span class="cm">// 「: number」を消して読むと…ただの第2章の関数！</span>
+<span class="kw">function</span> <span class="fn">taxIncluded</span>(price) {
+  <span class="kw">return</span> Math.<span class="fn">floor</span>(price * <span class="num">1.1</span>);
+}</pre>
+  </div>
+
+  <h2>NestJS 編 ①: デコレータ — @ は「ラベル」</h2>
+  <p>
+    NestJS はサーバー（API）を作る道具です。コードの見た目で最初にぎょっとするのが
+    <code>@</code> 記号 — <strong>デコレータ</strong>です。
+    正体は「<strong>直後の class やメソッドに役割のラベルを貼る</strong>」記法。
+    ラベルを読むだけで、コードの役割が分かるようになっています。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// users.controller.ts — 本物の NestJS コントローラ</div>
+    <pre><span class="kw">import</span> { Controller, Get, Param } <span class="kw">from</span> <span class="st">"@nestjs/common"</span>;
+
+<span class="fn">@Controller</span>(<span class="st">"users"</span>)              <span class="cm">// ラベル:「この class は /users 担当の窓口」</span>
+<span class="kw">export class</span> <span class="fn">UsersController</span> {
+  <span class="fn">constructor</span>(<span class="kw">private</span> usersService: UsersService) {}
+
+  <span class="fn">@Get</span>()                          <span class="cm">// ラベル:「GET /users が来たらこのメソッド」</span>
+  <span class="fn">findAll</span>() {
+    <span class="kw">return</span> <span class="kw">this</span>.usersService.<span class="fn">findAll</span>();
+  }
+
+  <span class="fn">@Get</span>(<span class="st">":id"</span>)                     <span class="cm">// ラベル:「GET /users/123 ならこっち」</span>
+  <span class="fn">findOne</span>(<span class="fn">@Param</span>(<span class="st">"id"</span>) id: string) {
+    <span class="kw">return</span> <span class="kw">this</span>.usersService.<span class="fn">findOne</span>(id);
+  }
+}</pre>
+  </div>
+
+  <p>デコレータと型注釈を「ラベルとメモ」として読み流せば、残るのは:</p>
+  <ul>
+    <li><code>export class UsersController</code> — class の export（第6章）</li>
+    <li><code>constructor(...)</code> — 初期化係（第6章）</li>
+    <li><code>this.usersService.findAll()</code> — オブジェクトのメソッド呼び出し（第3・6章）</li>
+  </ul>
+  <p>
+    つまりコントローラとは
+    「<strong>URL ごとの受付窓口を並べた class</strong>」。
+    第5章でブラウザから <code>fetch("https://api.github.com/...")</code> しましたね —
+    ああいうリクエストを<strong>受ける側</strong>のコードがこれです。
+  </p>
+
+  <h2>NestJS 編 ②: Service と DI — 部品の自動組み立て</h2>
+  <p>
+    さっきのコントローラの constructor をもう一度見てください。
+    <code>constructor(private usersService: UsersService) {}</code> —
+    自分で <code>new UsersService()</code> していないのに、<code>this.usersService</code> が使えています。
+  </p>
+  <p>
+    これが NestJS 名物 <strong>DI（依存性注入）</strong>。
+    「<strong>必要な部品は constructor に書いておけば、フレームワークが作って渡してくれる</strong>」仕組みです。
+    実際の処理を担当する Service 側はこうなっています。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// users.service.ts — 実際の仕事担当</div>
+    <pre><span class="kw">import</span> { Injectable } <span class="kw">from</span> <span class="st">"@nestjs/common"</span>;
+
+<span class="fn">@Injectable</span>()                     <span class="cm">// ラベル:「この class は注入できる部品です」</span>
+<span class="kw">export class</span> <span class="fn">UsersService</span> {
+  <span class="kw">private</span> users = [
+    { id: <span class="num">1</span>, name: <span class="st">"たなか"</span> },
+    { id: <span class="num">2</span>, name: <span class="st">"すずき"</span> },
+  ];
+
+  <span class="fn">findAll</span>() {
+    <span class="kw">return</span> <span class="kw">this</span>.users;            <span class="cm">// オブジェクトの配列！（第3章）</span>
+  }
+
+  <span class="kw">async</span> <span class="fn">findOne</span>(id: number) {     <span class="cm">// async（第5章）— DB 問い合わせは非同期</span>
+    <span class="kw">return</span> <span class="kw">this</span>.users.<span class="fn">find</span>((u) => u.id === id);  <span class="cm">// find！（第3章）</span>
+  }
+}</pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: 役割分担の地図</span>
+    <p>
+      NestJS のファイル名は役割そのものです。
+      <strong>Controller = 窓口</strong>（URLを受ける）、
+      <strong>Service = 仕事人</strong>（実際の処理・DB相手は async/await）、
+      <strong>Module = 配線図</strong>（誰と誰を組み合わせるかの登録簿）。
+      この3点セットが機能ごとに繰り返されているだけ。怖くない。
+    </p>
+  </div>
+
+  <h2>卒業試験 — 読めるか試そう</h2>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">卒業試験 7-1（React）</span>
+      <p>次のコンポーネントは何をするものか、日本語で説明してください。</p>
+      <div class="code-block"><pre><span class="kw">function</span> <span class="fn">SearchBox</span>({ items }) {
+  <span class="kw">const</span> [keyword, setKeyword] = <span class="fn">useState</span>(<span class="st">""</span>);
+  <span class="kw">const</span> hits = items.<span class="fn">filter</span>((item) => item.<span class="fn">includes</span>(keyword));
+
+  <span class="kw">return</span> (
+    &lt;div&gt;
+      &lt;input onChange={(e) => <span class="fn">setKeyword</span>(e.target.value)} /&gt;
+      &lt;ul&gt;
+        {hits.<span class="fn">map</span>((item) => &lt;li key={item}&gt;{item}&lt;/li&gt;)}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}</pre></div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <p>
+          <strong>リアルタイム検索ボックス</strong>です。
+          入力欄に文字を打つたび（<code>onChange</code>）に状態 <code>keyword</code> が更新され、
+          <code>items</code> のうちキーワードを含むもの（<code>filter</code> + <code>includes</code>）だけが
+          <code>map</code> でリスト表示されます。
+          分割代入・filter・map・アロー関数・useState — 全部このノートでやった道具です。
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">卒業試験 7-2（NestJS）</span>
+      <p>次のコントローラに「GET /tasks/3」というリクエストが来たとき、何が起こるか説明してください。</p>
+      <div class="code-block"><pre><span class="fn">@Controller</span>(<span class="st">"tasks"</span>)
+<span class="kw">export class</span> <span class="fn">TasksController</span> {
+  <span class="fn">constructor</span>(<span class="kw">private</span> tasksService: TasksService) {}
+
+  <span class="fn">@Get</span>(<span class="st">":id"</span>)
+  <span class="kw">async</span> <span class="fn">findOne</span>(<span class="fn">@Param</span>(<span class="st">"id"</span>) id: string) {
+    <span class="kw">return</span> <span class="kw">await</span> <span class="kw">this</span>.tasksService.<span class="fn">findOne</span>(<span class="fn">Number</span>(id));
+  }
+}</pre></div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <p>
+          <code>@Controller("tasks")</code> + <code>@Get(":id")</code> のラベルにより、
+          このリクエストは <code>findOne</code> メソッドが受け取ります。<code>id</code> には文字列の <code>"3"</code> が入り、
+          <code>Number(id)</code> で数値の 3 に変換（第1章の文字列と数値の区別！）。
+          DI で注入された tasksService の findOne を <code>await</code> で待ち（第5章）、
+          その結果がリクエストした人への返事になります。
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <h2>卒業、おめでとう。次はどこへ？</h2>
+  <p>
+    あなたはもう「React と NestJS のコードが読める人」です。読める人が次に書けるようになるための、
+    信頼できる道はこちら。
+  </p>
+  <ul>
+    <li><strong>JS の辞書として</strong>: <a href="https://developer.mozilla.org/ja/" target="_blank" rel="noopener">MDN Web Docs</a> — 構文を忘れたらここ。全部ここに書いてあります</li>
+    <li><strong>React を書く</strong>: <a href="https://ja.react.dev/learn" target="_blank" rel="noopener">React 公式チュートリアル（日本語）</a> — この章の知識でそのまま入れます</li>
+    <li><strong>TypeScript を学ぶ</strong>: <a href="https://typescriptbook.jp/" target="_blank" rel="noopener">サバイバルTypeScript</a> — 「型のメモ」を読み飛ばす側から書く側へ</li>
+    <li><strong>NestJS を書く</strong>: <a href="https://docs.nestjs.com/first-steps" target="_blank" rel="noopener">NestJS 公式 First Steps</a> — Controller / Service / Module の3点セットを自分の手で</li>
+  </ul>
+
+  <section class="summary">
+    <h2>このノート全体のまとめ</h2>
+    <ul>
+      <li>React のコンポーネント = <strong>見た目を返す関数</strong>。JSX の <code>{ }</code> は値の埋め込み</li>
+      <li><code>const [a, setA] = useState(...)</code> = 配列の分割代入。<strong>状態を変えれば画面が追従</strong></li>
+      <li>一覧表示 = <strong>map で データ → 部品 に変換</strong></li>
+      <li><code>: 型名</code> は中身のメモ、<code>@デコレータ</code> は役割ラベル。<strong>読み流せば中身は JS</strong></li>
+      <li>NestJS = Controller（窓口）+ Service(仕事人) + Module（配線図）の繰り返し</li>
+      <li>どんな呪文も、分解すれば<strong>関数・オブジェクト・map・await</strong> に行き着く</li>
+    </ul>
+  </section>
+
+  <div class="done-row">
+    <button class="done-btn" data-chapter="ch07">この章を読み終えた</button>
+  </div>
+
+  <nav class="pager">
+    <a href="ch06.html">
+      <span class="pager-dir">← PREV</span>
+      <span class="pager-title">第6章 部品に分ける</span>
+    </a>
+    <a class="next" href="index.html">
+      <span class="pager-dir">HOME</span>
+      <span class="pager-title">もくじへ戻る 🎓</span>
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <span>ゼロからのJavaScriptノート</span>
+    <span><a href="index.html">もくじへ戻る</a></span>
+  </footer>
+
+</div>
+<script defer src="assets/tutorial.js"></script>
+</body>
+</html>

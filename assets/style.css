@@ -1,0 +1,738 @@
+/* ================================================================
+   ゼロからのJavaScriptノート — 共有スタイル
+   「理科の学習ノート」: クリーム方眼紙 × インク紺 × 赤ペン
+   ================================================================ */
+
+:root {
+  --paper: #faf5e9;
+  --paper-deep: #f3ecd9;
+  --grid: rgba(46, 64, 99, 0.08);
+  --ink: #2e4063;
+  --ink-soft: #5a6a8a;
+  --ink-faint: #8c97ad;
+  --red: #d9482b;
+  --red-soft: #f2c7bc;
+  --green: #3e7c59;
+  --yellow-marker: rgba(255, 214, 90, 0.55);
+  --terminal: #232a3b;
+  --terminal-deep: #1a2030;
+  --terminal-text: #e8e6df;
+  --terminal-green: #9ece8c;
+  --terminal-red: #f08c7d;
+  --terminal-yellow: #e6c87a;
+  --terminal-blue: #8ab8e6;
+  --shadow: 0 2px 0 rgba(46, 64, 99, 0.18), 0 12px 28px -14px rgba(46, 64, 99, 0.35);
+  --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+  --font-code: "M PLUS 1 Code", "Menlo", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16.5px;
+  line-height: 1.95;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+::selection { background: var(--yellow-marker); }
+
+/* ---------------- レイアウト ---------------- */
+
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+/* ---------------- ヘッダー ---------------- */
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 4px;
+  font-family: var(--font-display);
+}
+
+.site-header a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.site-header a:hover { color: var(--red); }
+
+.site-header .crumb { color: var(--ink-faint); font-size: 13px; }
+
+/* ---------------- 章ヒーロー ---------------- */
+
+.chapter-hero {
+  position: relative;
+  padding: 56px 0 40px;
+  margin-bottom: 24px;
+}
+
+.chapter-no {
+  font-family: var(--font-code);
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--red-soft);
+  position: absolute;
+  top: 4px;
+  right: -8px;
+  z-index: 0;
+  user-select: none;
+}
+
+.chapter-label {
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--red);
+  letter-spacing: 0.25em;
+  margin-bottom: 8px;
+}
+
+h1 {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(30px, 5.5vw, 44px);
+  line-height: 1.4;
+  margin: 0 0 16px;
+}
+
+h1 .marker {
+  background: linear-gradient(transparent 62%, var(--yellow-marker) 62%, var(--yellow-marker) 94%, transparent 94%);
+  padding: 0 2px;
+}
+
+.chapter-lead {
+  font-size: 17px;
+  color: var(--ink-soft);
+  max-width: 38em;
+}
+
+.chapter-meta {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+/* ---------------- 本文 ---------------- */
+
+h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 25px;
+  margin: 72px 0 20px;
+  padding-left: 14px;
+  border-left: 5px solid var(--red);
+  line-height: 1.5;
+}
+
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  margin: 48px 0 12px;
+}
+
+p { margin: 0 0 1.2em; }
+
+strong {
+  font-weight: 700;
+  background: linear-gradient(transparent 68%, var(--yellow-marker) 68%, var(--yellow-marker) 96%, transparent 96%);
+}
+
+code {
+  font-family: var(--font-code);
+  font-size: 0.88em;
+  background: rgba(46, 64, 99, 0.08);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+a { color: var(--red); }
+
+ul, ol { padding-left: 1.5em; }
+li { margin-bottom: 0.4em; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.2em 0;
+  font-size: 15px;
+  background: #fffdf6;
+}
+
+th, td {
+  border: 1.5px solid var(--ink-soft);
+  padding: 8px 14px;
+  text-align: left;
+}
+
+th { font-family: var(--font-display); background: var(--paper-deep); }
+
+/* ---------------- 先生の赤ペンメモ ---------------- */
+
+.note {
+  position: relative;
+  margin: 28px 0;
+  padding: 18px 20px 16px 52px;
+  border: 2px solid var(--red);
+  border-radius: 4px 18px 4px 18px;
+  background: #fffdf6;
+  font-size: 15px;
+  line-height: 1.85;
+  box-shadow: var(--shadow);
+}
+
+.note::before {
+  content: "✎";
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  font-size: 22px;
+  color: var(--red);
+}
+
+.note .note-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--red);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.note p:last-child { margin-bottom: 0; }
+
+/* 青ペン: 補足メモ */
+.note.aside { border-color: var(--ink-soft); }
+.note.aside::before { content: "✍"; color: var(--ink-soft); }
+.note.aside .note-title { color: var(--ink-soft); }
+
+/* ---------------- 読むだけのコード ---------------- */
+
+.code-block {
+  margin: 24px 0;
+  background: var(--terminal);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.code-block .code-caption {
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--terminal-yellow);
+  padding: 10px 16px 0;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--terminal-text);
+}
+
+.code-block .cm  { color: #7e8aa6; }        /* コメント */
+.code-block .kw  { color: var(--terminal-red); }    /* キーワード */
+.code-block .st  { color: var(--terminal-green); }  /* 文字列 */
+.code-block .fn  { color: var(--terminal-blue); }   /* 関数名 */
+.code-block .num { color: var(--terminal-yellow); } /* 数値 */
+
+/* ---------------- 実行できるデモ ---------------- */
+
+.demo {
+  margin: 28px 0 36px;
+  border-radius: 10px;
+  background: var(--terminal);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--terminal-deep);
+}
+
+.demo-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--terminal-deep);
+}
+
+.demo-head .dot {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  opacity: 0.5;
+}
+.demo-head .dot:nth-child(1) { background: var(--terminal-red); opacity: 0.9; }
+.demo-head .dot:nth-child(2) { background: var(--terminal-yellow); opacity: 0.9; }
+.demo-head .dot:nth-child(3) { background: var(--terminal-green); opacity: 0.9; }
+
+.demo-head .demo-title {
+  margin-left: 8px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--terminal-text);
+  letter-spacing: 0.1em;
+}
+
+.demo-head .demo-badge {
+  margin-left: auto;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--terminal-yellow);
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  padding: 1px 10px;
+}
+
+.demo textarea {
+  display: block;
+  width: 100%;
+  border: none;
+  resize: vertical;
+  background: var(--terminal);
+  color: var(--terminal-text);
+  font-family: var(--font-code);
+  font-size: 14px;
+  line-height: 1.8;
+  padding: 16px 18px;
+  min-height: 60px;
+  outline: none;
+  caret-color: var(--terminal-yellow);
+}
+
+.demo textarea:focus { background: #28304333; background-color: #262e42; }
+
+.demo-bar {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--terminal-deep);
+}
+
+.demo-bar button {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 7px 22px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.demo-bar .run {
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 3px 0 #a33015;
+}
+
+.demo-bar .run:hover { transform: translateY(-1px); box-shadow: 0 4px 0 #a33015; }
+.demo-bar .run:active { transform: translateY(2px); box-shadow: 0 1px 0 #a33015; }
+
+.demo-bar .reset {
+  background: transparent;
+  color: var(--ink-faint);
+  border: 1px solid var(--ink-soft);
+}
+
+.demo-bar .reset:hover { color: var(--terminal-text); }
+
+.demo-console {
+  margin: 0;
+  padding: 14px 18px;
+  min-height: 30px;
+  font-family: var(--font-code);
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--terminal-green);
+  background: #161b28;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.demo-console:empty::before {
+  content: "▶ 実行 を押すと、ここに結果が出るよ";
+  color: #5a6580;
+}
+
+.demo-console .log-error { color: var(--terminal-red); }
+.demo-console .log-warn { color: var(--terminal-yellow); }
+.demo-console .log-info { color: var(--terminal-blue); }
+
+.demo iframe.demo-view {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: none;
+  background: #fffdf6;
+}
+
+/* ---------------- 練習問題 ---------------- */
+
+.exercise {
+  margin: 28px 0;
+  background: #fffdf6;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.exercise > .ex-body { padding: 20px 24px 8px; }
+
+.exercise .ex-tag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  background: var(--green);
+  border-radius: 99px;
+  padding: 2px 14px;
+  margin-bottom: 10px;
+}
+
+.exercise details {
+  border-top: 2px dashed var(--ink-soft);
+  background: var(--paper-deep);
+}
+
+.exercise summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 12px 24px;
+  color: var(--green);
+  user-select: none;
+}
+
+.exercise summary:hover { color: var(--red); }
+
+.exercise details > div { padding: 4px 24px 20px; }
+
+/* ---------------- 章末まとめ ---------------- */
+
+.summary {
+  margin: 64px 0 32px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 28px 32px;
+  box-shadow: var(--shadow);
+}
+
+.summary h2 {
+  border: none;
+  padding: 0;
+  margin: 0 0 14px;
+  color: var(--terminal-yellow);
+  font-size: 21px;
+}
+
+.summary ul { margin: 0; }
+.summary li { margin-bottom: 0.5em; }
+.summary code { background: rgba(255, 255, 255, 0.14); color: var(--terminal-green); }
+
+/* ---------------- 完了 & ナビ ---------------- */
+
+.done-row {
+  text-align: center;
+  margin: 40px 0;
+}
+
+.done-btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 12px 36px;
+  border-radius: 99px;
+  border: 2px solid var(--green);
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.done-btn:hover { background: var(--green); color: #fff; }
+
+.done-btn.is-done {
+  background: var(--green);
+  color: #fff;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  font-family: var(--font-display);
+}
+
+.pager a {
+  flex: 1;
+  max-width: 48%;
+  text-decoration: none;
+  color: var(--ink);
+  background: #fffdf6;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 14px 18px;
+  box-shadow: 4px 4px 0 rgba(46, 64, 99, 0.25);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.pager a:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 rgba(217, 72, 43, 0.35);
+  border-color: var(--red);
+}
+
+.pager a.next { margin-left: auto; text-align: right; }
+
+.pager .pager-dir {
+  display: block;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--red);
+  letter-spacing: 0.2em;
+}
+
+.pager .pager-title { font-weight: 700; font-size: 15px; }
+
+/* ---------------- index: ヒーロー ---------------- */
+
+.home-hero {
+  padding: 88px 0 48px;
+  position: relative;
+}
+
+.home-hero .big-js {
+  position: absolute;
+  font-family: var(--font-code);
+  font-weight: 700;
+  font-size: 200px;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2.5px var(--red-soft);
+  top: 16px;
+  right: -24px;
+  z-index: 0;
+  user-select: none;
+  transform: rotate(6deg);
+}
+
+.home-hero h1 {
+  font-size: clamp(36px, 7vw, 56px);
+  line-height: 1.35;
+}
+
+.home-hero .home-lead {
+  font-size: 17.5px;
+  color: var(--ink-soft);
+  max-width: 34em;
+  position: relative;
+  z-index: 1;
+}
+
+.goal-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 36px 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.goal-strip .goal-chip {
+  background: #fffdf6;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  padding: 6px 20px;
+  box-shadow: 3px 3px 0 rgba(46, 64, 99, 0.25);
+}
+
+.goal-strip .goal-chip.is-goal { border-color: var(--red); color: var(--red); }
+.goal-strip .goal-arrow { color: var(--red); font-size: 20px; }
+
+/* ---------------- index: 章カード ---------------- */
+
+.toc { margin-top: 64px; }
+
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+}
+
+.toc-card {
+  position: relative;
+  display: flex;
+  gap: 22px;
+  align-items: baseline;
+  text-decoration: none;
+  color: var(--ink);
+  background: #fffdf6;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 22px 26px;
+  box-shadow: 5px 5px 0 rgba(46, 64, 99, 0.22);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.toc-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 rgba(217, 72, 43, 0.3);
+  border-color: var(--red);
+}
+
+.toc-card .toc-no {
+  font-family: var(--font-code);
+  font-weight: 700;
+  font-size: 34px;
+  color: transparent;
+  -webkit-text-stroke: 1.6px var(--red);
+  flex-shrink: 0;
+  width: 56px;
+}
+
+.toc-card .toc-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  display: block;
+}
+
+.toc-card .toc-desc {
+  font-size: 14px;
+  color: var(--ink-soft);
+  display: block;
+  margin-top: 4px;
+}
+
+.toc-card .toc-time {
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  display: block;
+  margin-top: 8px;
+}
+
+.toc-card .toc-check {
+  position: absolute;
+  top: -12px;
+  right: 14px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  background: var(--green);
+  color: #fff;
+  border-radius: 99px;
+  padding: 3px 14px;
+  display: none;
+  transform: rotate(3deg);
+}
+
+.toc-card.is-done .toc-check { display: block; }
+.toc-card.is-done .toc-no { -webkit-text-stroke-color: var(--green); }
+
+/* ---------------- index: 心得 ---------------- */
+
+.principles {
+  margin-top: 72px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.principle {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+}
+
+.principle .p-no {
+  font-family: var(--font-code);
+  color: var(--terminal-yellow);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+}
+
+.principle h3 {
+  margin: 6px 0 8px;
+  font-size: 17px;
+  color: #fff;
+}
+
+.principle p { font-size: 13.5px; margin: 0; color: #c7cede; line-height: 1.8; }
+
+/* ---------------- フッター ---------------- */
+
+.site-footer {
+  margin-top: 96px;
+  padding-top: 24px;
+  border-top: 2px dashed var(--ink-soft);
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--ink-faint);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------------- ページ読み込みアニメ ---------------- */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chapter-hero, .home-hero { animation: rise 0.5s ease both; }
+.toc-card { animation: rise 0.5s ease both; }
+.toc-list li:nth-child(1) .toc-card { animation-delay: 0.05s; }
+.toc-list li:nth-child(2) .toc-card { animation-delay: 0.1s; }
+.toc-list li:nth-child(3) .toc-card { animation-delay: 0.15s; }
+.toc-list li:nth-child(4) .toc-card { animation-delay: 0.2s; }
+.toc-list li:nth-child(5) .toc-card { animation-delay: 0.25s; }
+.toc-list li:nth-child(6) .toc-card { animation-delay: 0.3s; }
+.toc-list li:nth-child(7) .toc-card { animation-delay: 0.35s; }
+
+@media (max-width: 600px) {
+  .chapter-no { font-size: 72px; }
+  .home-hero .big-js { font-size: 110px; }
+  .pager { flex-direction: column; }
+  .pager a, .pager a.next { max-width: 100%; }
+}

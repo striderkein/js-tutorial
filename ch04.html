@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4章 ページを動かす — ゼロからのJavaScriptノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;700&family=M+PLUS+1+Code:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <a href="index.html">📓 ゼロからのJavaScriptノート</a>
+    <span class="crumb">第4章 / 全7章</span>
+  </header>
+
+  <section class="chapter-hero">
+    <div class="chapter-no">04</div>
+    <div class="chapter-label">CHAPTER 04</div>
+    <h1>ページを動かす —<br><span class="marker">DOMとイベント</span></h1>
+    <p class="chapter-lead">
+      ここまでの JS はコンソールに文字を出すだけでした。この章からは
+      <strong>Webページそのものを JS で書き換えます</strong>。「ボタンを押したら何かが起こる」—
+      あらゆる Web アプリの基本動作を、自分の手で作ってみましょう。
+    </p>
+    <div class="chapter-meta"><span>⏱ 約60分</span><span>📚 前提: 第3章</span></div>
+  </section>
+
+  <h2>DOM — JSから見たWebページ</h2>
+  <p>
+    Webページの中身は HTML というタグの入れ子で書かれています。
+    ブラウザはそれを読み込むと、JS から触れる<strong>オブジェクトのツリー</strong>に変換します。
+    これを <strong>DOM</strong>（Document Object Model）と呼びます。
+  </p>
+  <p>
+    つまり、<strong>「DOM を書き換える」=「表示中のページを書き換える」</strong>。
+    JS はこの DOM を通じてページを操作します。手順はいつも2ステップです。
+  </p>
+  <ol>
+    <li><code>document.querySelector("...")</code> で<strong>要素を探す</strong></li>
+    <li>見つけた要素の<strong>中身やスタイルを変える / イベントを仕掛ける</strong></li>
+  </ol>
+
+  <div class="note aside">
+    <span class="note-title">補足: この章のデモについて</span>
+    <p>
+      この章のデモは <strong>HTML と JS をセットで</strong>書きます。実行すると下のプレビュー画面に
+      本物のミニWebページとして表示されます。<code>&lt;script&gt;</code> タグの中が JS です。
+    </p>
+  </div>
+
+  <h2>要素を探して、書き換える</h2>
+  <p>
+    <code>querySelector</code> には CSS セレクタという記法で「探し方」を渡します。
+    まずは2つだけ: <code>"#xxx"</code> は <code>id="xxx"</code> の要素、<code>"button"</code> はタグ名で探します。
+  </p>
+
+  <div class="demo" data-mode="dom">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう（HTML + JS）</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+<h2 id="title">変身前のタイトル</h2>
+
+<script>
+  const title = document.querySelector("#title");
+  title.textContent = "JSが書き換えたタイトル！";
+  title.style.color = "crimson";
+</script></textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <iframe class="demo-view" title="プレビュー"></iframe>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <p>
+    <code>textContent</code> が要素の中の文字、<code>style.色々</code> が見た目です。
+    実行したら、書き換える文字列や色（<code>"blue"</code> や <code>"green"</code>）を変えて遊んでみてください。
+  </p>
+
+  <h2>イベント — 「〇〇したら△△する」</h2>
+  <p>
+    ここが Web アプリの心臓部です。<code>addEventListener(イベント名, 関数)</code> は
+    「<strong>このイベントが起きたら、この関数を実行して</strong>」という予約です。
+    クリックされた瞬間に呼ばれる関数を仕掛けてみましょう。
+  </p>
+
+  <div class="demo" data-mode="dom">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう（HTML + JS）</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+<button id="btn">押してみて</button>
+<p id="message"></p>
+
+<script>
+  const btn = document.querySelector("#btn");
+  const message = document.querySelector("#message");
+
+  btn.addEventListener("click", () => {
+    message.textContent = "クリックを検知しました！";
+  });
+</script></textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <iframe class="demo-view" title="プレビュー"></iframe>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: アロー関数を「渡している」</span>
+    <p>
+      <code>addEventListener("click", () =&gt; {...})</code> の第2引数は、第2章で学んだアロー関数です。
+      ここで関数は<strong>実行されず、「あとで呼んでね」と預けられている</strong>のがポイント。
+      クリックされた瞬間にブラウザが代わりに呼び出します。
+      このように「関数を値として渡す」のは JS の最重要パターンで、map も React もこの仕組みの上に立っています。
+    </p>
+  </div>
+
+  <h2>状態を持つ — カウンターを作る</h2>
+  <p>
+    次は「現在の値を覚えておいて、ボタンで増やす」カウンター。
+    <strong>変数（状態）が変わったら、画面に反映する</strong>という流れに注目してください。
+  </p>
+
+  <div class="demo" data-mode="dom">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう（HTML + JS）</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+<p>カウント: <strong id="count">0</strong></p>
+<button id="plus">+1</button>
+<button id="minus">-1</button>
+
+<script>
+  let count = 0;  // ← これが「状態」
+
+  const countEl = document.querySelector("#count");
+
+  document.querySelector("#plus").addEventListener("click", () => {
+    count = count + 1;
+    countEl.textContent = count;  // 状態を画面に反映
+  });
+
+  document.querySelector("#minus").addEventListener("click", () => {
+    count = count - 1;
+    countEl.textContent = count;
+  });
+</script></textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <iframe class="demo-view" title="プレビュー"></iframe>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: 「状態」と「画面」のズレが諸悪の根源</span>
+    <p>
+      いまのコードでは、<code>count</code> を変えるたびに<strong>自分の手で</strong>画面も更新しています。
+      アプリが大きくなると、この「変数は変えたのに画面の更新を忘れた」事故が頻発します。
+      <strong>React はまさにこの問題を解決するための道具</strong>です — 状態を変えれば画面が自動で追従する。
+      この痛みを覚えておくと、第7章で React のありがたみが一発で分かります。
+    </p>
+  </div>
+
+  <h2>入力を受け取る</h2>
+  <p>
+    テキスト入力欄の中身は <code>.value</code> で取れます。
+    「入力するたび」に反応する <code>input</code> イベントと組み合わせてみましょう。
+  </p>
+
+  <div class="demo" data-mode="dom">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう（HTML + JS）</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+<input id="nameInput" placeholder="名前を入力してみて">
+<p id="greeting">こんにちは、？さん</p>
+
+<script>
+  const input = document.querySelector("#nameInput");
+  const greeting = document.querySelector("#greeting");
+
+  input.addEventListener("input", () => {
+    greeting.textContent = `こんにちは、${input.value}さん`;
+  });
+</script></textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <iframe class="demo-view" title="プレビュー"></iframe>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <h2>要素を作って追加する — ミニTODOリスト</h2>
+  <p>
+    最後は総合演習。<code>document.createElement</code> で新しい要素を作り、
+    <code>appendChild</code> でページに差し込みます。第3章までの知識が全部出てきます。
+  </p>
+
+  <div class="demo" data-mode="dom">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ミニTODOリスト</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+<input id="todoInput" placeholder="やることを入力">
+<button id="addBtn">追加</button>
+<ul id="todoList"></ul>
+
+<script>
+  const input = document.querySelector("#todoInput");
+  const addBtn = document.querySelector("#addBtn");
+  const list = document.querySelector("#todoList");
+
+  addBtn.addEventListener("click", () => {
+    if (input.value === "") return;  // 空なら何もしない
+
+    const li = document.createElement("li");  // <li> を新しく作る
+    li.textContent = input.value;
+
+    // 項目クリックで取り消し線（完了の印）
+    li.addEventListener("click", () => {
+      li.style.textDecoration = "line-through";
+    });
+
+    list.appendChild(li);  // リストに追加
+    input.value = "";      // 入力欄を空に戻す
+  });
+</script></textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <iframe class="demo-view" title="プレビュー"></iframe>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <p>
+    <code>if (input.value === "") return;</code> の <code>return</code> は「関数をここで終わり」という意味。
+    条件に合わないときに早めに抜ける書き方（早期リターン）で、現場のコードに頻出します。
+  </p>
+
+  <h2>練習問題</h2>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 4-1</span>
+      <p>
+        押すたびに背景色が「ピンク → 水色 → ピンク → …」と交互に切り替わるボタンを作ってください。
+        ヒント: 現在の状態を覚える変数（boolean）を1つ用意して、クリックのたびに反転
+        （<code>isPink = !isPink</code>）させます。背景色は <code>document.body.style.backgroundColor</code>。
+      </p>
+      <div class="demo" data-mode="dom">
+        <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">解答らん</span></div>
+        <textarea spellcheck="false">
+<button id="toggle">色を切り替え</button>
+
+<script>
+  let isPink = false;
+  // ここに続きを書こう
+</script></textarea>
+        <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+        <iframe class="demo-view" title="プレビュー"></iframe>
+        <pre class="demo-console"></pre>
+      </div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <div class="code-block"><pre><span class="kw">let</span> isPink = <span class="kw">false</span>;
+
+document.<span class="fn">querySelector</span>(<span class="st">"#toggle"</span>).<span class="fn">addEventListener</span>(<span class="st">"click"</span>, () => {
+  isPink = !isPink;  <span class="cm">// ! は true/false をひっくり返す</span>
+  document.body.style.backgroundColor = isPink ? <span class="st">"pink"</span> : <span class="st">"lightblue"</span>;
+});</pre></div>
+        <p>
+          <code>条件 ? A : B</code> は「条件が true なら A、false なら B」という<strong>三項演算子</strong>。
+          if/else の1行版で、React のコードに大量に出てきます。ここで顔見知りになっておきましょう。
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 4-2</span>
+      <p>
+        上のミニTODOリストを改造して、<strong>「件数: ○件」の表示</strong>を追加してください。
+        追加するたびに件数が増えること。
+        ヒント: <code>list.children.length</code> でリストの項目数が取れます。
+      </p>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <p>HTML に <code>&lt;p&gt;件数: &lt;span id="count"&gt;0&lt;/span&gt;件&lt;/p&gt;</code> を足して、追加処理の最後に:</p>
+        <div class="code-block"><pre>list.<span class="fn">appendChild</span>(li);
+document.<span class="fn">querySelector</span>(<span class="st">"#count"</span>).textContent = list.children.length;</pre></div>
+      </div>
+    </details>
+  </div>
+
+  <section class="summary">
+    <h2>この章のまとめ</h2>
+    <ul>
+      <li>DOM = JS から触れる<strong>ページのオブジェクト版</strong>。DOM を変えると画面が変わる</li>
+      <li>手順は2つ: <code>querySelector</code> で<strong>探す</strong> → <code>textContent</code> / <code>style</code> / <code>value</code> を<strong>変える</strong></li>
+      <li><code>addEventListener("click", 関数)</code> = 「クリックされたらこの関数を呼んで」という<strong>予約</strong></li>
+      <li>アプリ = <strong>状態（変数）を変えて、画面に反映する</strong>の繰り返し</li>
+      <li>手動で画面を更新するのは大変 → この痛みを React が解決する（第7章で）</li>
+    </ul>
+  </section>
+
+  <div class="done-row">
+    <button class="done-btn" data-chapter="ch04">この章を読み終えた</button>
+  </div>
+
+  <nav class="pager">
+    <a href="ch03.html">
+      <span class="pager-dir">← PREV</span>
+      <span class="pager-title">第3章 データのまとまり</span>
+    </a>
+    <a class="next" href="ch05.html">
+      <span class="pager-dir">NEXT →</span>
+      <span class="pager-title">第5章 待つ技術</span>
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <span>ゼロからのJavaScriptノート</span>
+    <span><a href="index.html">もくじへ戻る</a></span>
+  </footer>
+
+</div>
+<script defer src="assets/tutorial.js"></script>
+</body>
+</html>

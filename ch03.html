@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3章 データのまとまり — ゼロからのJavaScriptノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;700&family=M+PLUS+1+Code:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <a href="index.html">📓 ゼロからのJavaScriptノート</a>
+    <span class="crumb">第3章 / 全7章</span>
+  </header>
+
+  <section class="chapter-hero">
+    <div class="chapter-no">03</div>
+    <div class="chapter-label">CHAPTER 03</div>
+    <h1>データのまとまり —<br><span class="marker">配列とオブジェクト</span></h1>
+    <p class="chapter-lead">
+      現実のアプリは「ユーザー一覧」「商品リスト」のような大量のデータを扱います。
+      この章で学ぶ配列・オブジェクト・map・filter は、
+      <strong>React のコードを読むためにいちばん大事な道具</strong>です。じっくりどうぞ。
+    </p>
+    <div class="chapter-meta"><span>⏱ 約60分</span><span>📚 前提: 第2章（特にアロー関数）</span></div>
+  </section>
+
+  <h2>配列 — 値を順番に並べる</h2>
+  <p>
+    <strong>配列（はいれつ）は、値を順番に並べたリスト</strong>です。角カッコ <code>[ ]</code> で作ります。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const fruits = ["りんご", "バナナ", "みかん"];
+
+console.log(fruits[0]);      // 番号で取り出す。0から数える！
+console.log(fruits[2]);
+console.log(fruits.length);  // 個数
+
+fruits.push("ぶどう");        // 末尾に追加
+console.log(fruits);</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: 番号は0から</span>
+    <p>
+      プログラミングの世界では、ものを数えるとき<strong>0から</strong>数えます。
+      最初の要素は <code>fruits[0]</code>、3つ入っている配列の最後は <code>fruits[2]</code>。
+      「length は 3 なのに最後は [2]」— ここでつまずく人が多いので、声に出して覚えましょう。
+    </p>
+  </div>
+
+  <p>配列の全要素を順に処理するには <code>for...of</code> が読みやすい書き方です。</p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const members = ["佐藤", "鈴木", "高橋"];
+
+for (const member of members) {
+  console.log(`${member}さん、出席`);
+}</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <h2>オブジェクト — 値に名札をつけてまとめる</h2>
+  <p>
+    配列が「順番」でまとめるのに対し、<strong>オブジェクトは「名前」でまとめます</strong>。
+    波カッコ <code>{ }</code> の中に <code>名前: 値</code> のペアを並べます。
+    この名前のことを<strong>キー</strong>または<strong>プロパティ</strong>と呼びます。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const user = {
+  name: "たなか",
+  age: 28,
+  isPremium: true,
+};
+
+console.log(user.name);       // ドットで取り出す
+console.log(user.age);
+console.log(`${user.name}さん（${user.age}歳）`);</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <p>
+    そして実際のアプリのデータは、ほぼ必ず<strong>「オブジェクトの配列」</strong>の形をしています。
+    この形に慣れることが、この章の最重要ポイントです。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// 「オブジェクトの配列」— アプリのデータの基本形</div>
+    <pre><span class="kw">const</span> users = [
+  { name: <span class="st">"たなか"</span>, age: <span class="num">28</span> },
+  { name: <span class="st">"すずき"</span>, age: <span class="num">34</span> },
+  { name: <span class="st">"さとう"</span>, age: <span class="num">19</span> },
+];
+
+console.<span class="fn">log</span>(users[<span class="num">1</span>].name);  <span class="cm">// → すずき （[1]で2人目を取り、.nameで名前を取る）</span></pre>
+  </div>
+
+  <h2>map — 配列を「変換」する</h2>
+  <p>
+    ここからが現代 JS の核心です。<code>map</code> は配列の<strong>全要素に同じ関数を適用して、新しい配列を作る</strong>道具。
+    第2章のアロー関数を引数として渡します。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const prices = [100, 250, 980];
+
+// 全要素を税込にした「新しい配列」を作る
+const withTax = prices.map((p) => Math.floor(p * 1.1));
+console.log(withTax);
+console.log(prices);  // 元の配列はそのまま！
+
+// オブジェクトの配列から名前だけ取り出す
+const users = [
+  { name: "たなか", age: 28 },
+  { name: "すずき", age: 34 },
+];
+const names = users.map((u) => u.name);
+console.log(names);</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: map の読み方</span>
+    <p>
+      <code>prices.map((p) =&gt; p * 1.1)</code> は
+      「<strong>prices の各要素 p を、p * 1.1 に変換した新しい配列</strong>」と読みます。
+      React で画面に一覧を表示するコードは、まさにこの map で書かれています（第7章で確認します）。
+    </p>
+  </div>
+
+  <h2>filter と find — 配列から「選ぶ」</h2>
+  <p>
+    <code>filter</code> は<strong>条件に合う要素だけを集めた新しい配列</strong>を、
+    <code>find</code> は<strong>条件に合う最初の1個</strong>を返します。
+    渡す関数は「true / false を返す関数」です。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const users = [
+  { name: "たなか", age: 28 },
+  { name: "すずき", age: 34 },
+  { name: "さとう", age: 19 },
+];
+
+// 20歳以上だけの配列
+const adults = users.filter((u) => u.age >= 20);
+console.log(adults);
+
+// 名前が「さとう」の人（最初の1人）
+const sato = users.find((u) => u.name === "さとう");
+console.log(sato);
+console.log(sato.age);</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <p>map と filter は<strong>つなげて（チェーンして）</strong>使えます。これも現場で毎日見る形です。</p>
+
+  <div class="code-block">
+    <div class="code-caption">// チェーン: 20歳以上の名前一覧</div>
+    <pre><span class="kw">const</span> adultNames = users
+  .<span class="fn">filter</span>((u) => u.age >= <span class="num">20</span>)  <span class="cm">// まず絞り込んで</span>
+  .<span class="fn">map</span>((u) => u.name);         <span class="cm">// 名前に変換する</span></pre>
+  </div>
+
+  <h2>分割代入 — 取り出しの近道</h2>
+  <p>
+    <strong>分割代入（ぶんかつだいにゅう）</strong>は、オブジェクトや配列から中身を取り出して
+    一気に変数にする書き方です。<strong>React のコードは冒頭がこれだらけ</strong>なので、必ず読めるように。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const user = { name: "たなか", age: 28, city: "札幌" };
+
+// ふつうの取り出し
+const name1 = user.name;
+const age1 = user.age;
+
+// 分割代入: 同じことを1行で
+const { name, age } = user;
+console.log(name);
+console.log(age);
+
+// 配列でも使える（順番で取り出す）
+const [first, second] = ["金", "銀", "銅"];
+console.log(first);
+console.log(second);</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: { } と [ ] が左辺に来たら分割代入</span>
+    <p>
+      <code>const { name } = user</code> のように<strong>波カッコが = の左側</strong>にあったら、
+      「user の中から name を取り出している」と読みます。
+      React の <code>const [count, setCount] = useState(0)</code> は配列の分割代入そのものです。
+    </p>
+  </div>
+
+  <h2>スプレッド構文 — 中身を展開する「...」</h2>
+  <p>
+    <code>...</code>（ドット3つ）は<strong>配列やオブジェクトの中身をその場に展開する</strong>記号です。
+    「コピーして一部だけ変える」という使い方が頻出です。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const baseFruits = ["りんご", "バナナ"];
+const moreFruits = [...baseFruits, "みかん"];  // 展開して1つ追加
+console.log(moreFruits);
+
+const user = { name: "たなか", age: 28 };
+const olderUser = { ...user, age: 29 };  // コピーして age だけ上書き
+console.log(olderUser);
+console.log(user);  // 元は変わらない</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note aside">
+    <span class="note-title">補足: なぜ「コピーして変える」の？</span>
+    <p>
+      元のデータを直接書き換えず、変更版のコピーを新しく作る — このスタイルを
+      <strong>イミュータブル（不変）</strong>と呼びます。React は「データが新しく作り直されたか」を見て
+      画面を更新するので、このスタイルが必須なのです。map が元の配列を変えないのも同じ思想です。
+    </p>
+  </div>
+
+  <h2>練習問題</h2>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 3-1</span>
+      <p>
+        テストの点数一覧から、<strong>80点以上の点数だけを集めた配列</strong>と、
+        <strong>全員に5点加点した配列</strong>をそれぞれ作って表示してください。
+      </p>
+      <div class="demo">
+        <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">解答らん</span></div>
+        <textarea spellcheck="false">
+const scores = [72, 88, 95, 64, 81];
+
+// const highScores = scores.???
+// const bonused = scores.???</textarea>
+        <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+        <pre class="demo-console"></pre>
+      </div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <div class="code-block"><pre><span class="kw">const</span> scores = [<span class="num">72</span>, <span class="num">88</span>, <span class="num">95</span>, <span class="num">64</span>, <span class="num">81</span>];
+
+<span class="kw">const</span> highScores = scores.<span class="fn">filter</span>((s) => s >= <span class="num">80</span>);
+<span class="kw">const</span> bonused = scores.<span class="fn">map</span>((s) => s + <span class="num">5</span>);
+
+console.<span class="fn">log</span>(highScores);  <span class="cm">// → [88, 95, 81]</span>
+console.<span class="fn">log</span>(bonused);     <span class="cm">// → [77, 93, 100, 69, 86]</span></pre></div>
+        <p>「選ぶ」なら filter、「変換する」なら map。迷ったらこの言葉に置き換えてみましょう。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 3-2</span>
+      <p>
+        商品リストから「在庫あり（<code>inStock</code> が true）の商品名だけの配列」を、
+        filter と map のチェーンで作ってください。
+      </p>
+      <div class="demo">
+        <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">解答らん</span></div>
+        <textarea spellcheck="false">
+const items = [
+  { name: "ノート", price: 200, inStock: true },
+  { name: "ペン", price: 150, inStock: false },
+  { name: "消しゴム", price: 100, inStock: true },
+];
+
+// const available = items.???</textarea>
+        <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+        <pre class="demo-console"></pre>
+      </div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <div class="code-block"><pre><span class="kw">const</span> available = items
+  .<span class="fn">filter</span>((item) => item.inStock)
+  .<span class="fn">map</span>((item) => item.name);
+
+console.<span class="fn">log</span>(available);  <span class="cm">// → ["ノート", "消しゴム"]</span></pre></div>
+        <p>
+          <code>item.inStock</code> はそれ自体が true / false なので、<code>=== true</code> と書かなくてOK。
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <section class="summary">
+    <h2>この章のまとめ</h2>
+    <ul>
+      <li>配列 <code>[ ]</code> は順番のリスト。<strong>番号は0から</strong></li>
+      <li>オブジェクト <code>{ }</code> は名前つきの値のまとまり。<code>user.name</code> で取り出す</li>
+      <li>実データの基本形は<strong>「オブジェクトの配列」</strong></li>
+      <li><code>map</code> = 変換、<code>filter</code> = 絞り込み、<code>find</code> = 1個探す。チェーンできる</li>
+      <li>分割代入 <code>const { name } = user</code> — <strong>左辺の波カッコは取り出しの印</strong></li>
+      <li>スプレッド <code>...</code> = 展開。<strong>「コピーして一部だけ変える」</strong>が頻出形</li>
+    </ul>
+  </section>
+
+  <div class="done-row">
+    <button class="done-btn" data-chapter="ch03">この章を読み終えた</button>
+  </div>
+
+  <nav class="pager">
+    <a href="ch02.html">
+      <span class="pager-dir">← PREV</span>
+      <span class="pager-title">第2章 流れをあやつる</span>
+    </a>
+    <a class="next" href="ch04.html">
+      <span class="pager-dir">NEXT →</span>
+      <span class="pager-title">第4章 ページを動かす</span>
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <span>ゼロからのJavaScriptノート</span>
+    <span><a href="index.html">もくじへ戻る</a></span>
+  </footer>
+
+</div>
+<script defer src="assets/tutorial.js"></script>
+</body>
+</html>

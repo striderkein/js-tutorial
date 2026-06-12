@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5章 待つ技術 — ゼロからのJavaScriptノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;700&family=M+PLUS+1+Code:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <a href="index.html">📓 ゼロからのJavaScriptノート</a>
+    <span class="crumb">第5章 / 全7章</span>
+  </header>
+
+  <section class="chapter-hero">
+    <div class="chapter-no">05</div>
+    <div class="chapter-label">CHAPTER 05</div>
+    <h1>待つ技術 —<br><span class="marker">非同期処理と fetch</span></h1>
+    <p class="chapter-lead">
+      「サーバーからデータを取ってくる」には時間がかかります。その間、画面を固まらせるわけにはいかない。
+      この<strong>「待ちながら他のことをする」仕組みが非同期処理</strong>です。
+      React でも NestJS でも、データの出入りは全部これ。山場ですが、順番に登れば大丈夫。
+    </p>
+    <div class="chapter-meta"><span>⏱ 約60分</span><span>📚 前提: 第2章の関数・アロー関数</span></div>
+  </section>
+
+  <h2>JS は一本道 — だから「待てない」</h2>
+  <p>
+    JavaScript は基本的に<strong>一度にひとつのことしかできません</strong>。
+    もし「サーバーの返事が来るまで3秒停止」と書いたら、その間ボタンもスクロールも一切効かない、
+    凍ったページになってしまいます。
+  </p>
+  <p>
+    そこで JS の答えはこうです:
+    <strong>「終わったら呼んでほしい関数を預けておいて、先に進む」</strong>。
+    第4章の <code>addEventListener</code>（クリックされたら呼んでね）と同じ発想です。
+    まずは「3秒後に呼んでね」を意味する <code>setTimeout</code> で体感しましょう。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+console.log("① 注文を受けた");
+
+setTimeout(() => {
+  console.log("③ ラーメンできたよ！（3秒後に呼ばれた）");
+}, 3000);
+
+console.log("② 先に他のお客さんの対応をする");</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <p>
+    実行順が <strong>① → ② → ③</strong> になりましたか？
+    コードの見た目の順番と実行順がズレる — これが非同期の正体です。
+    JS は「3秒待つ」のではなく、「3秒後にこの関数を呼ぶ」とメモして即座に次の行へ進みます。
+  </p>
+
+  <h2>Promise — 「あとで結果を渡す」という約束</h2>
+  <p>
+    預ける関数が増えてくると、関数の中に関数の中に関数…という地獄のコード（コールバック地獄）になります。
+    それを整理するために生まれたのが <strong>Promise（プロミス = 約束）</strong>。
+    「<strong>まだ結果はないけど、できたら必ず渡すという約束の品</strong>」を表すオブジェクトです。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// Promise の3つの状態</div>
+    <pre>pending   <span class="cm">// 待機中 … まだ結果が出ていない</span>
+fulfilled <span class="cm">// 成功 … 結果が手に入った → .then に渡される</span>
+rejected  <span class="cm">// 失敗 … エラーになった   → .catch に渡される</span></pre>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+// 「ms ミリ秒後に届く荷物」を作る関数（中身は今は呪文でOK）
+const deliver = (item, ms) =>
+  new Promise((resolve) => setTimeout(() => resolve(item), ms));
+
+console.log("注文した");
+
+deliver("📦 荷物", 2000).then((result) => {
+  console.log(`${result} が届いた！`);
+});
+
+console.log("待っている間に掃除でもするか");</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <p>
+    <code>.then(関数)</code> は「<strong>約束が果たされたら、結果をこの関数に渡して</strong>」という意味です。
+    Promise を自分で作ること（<code>new Promise(...)</code>）は当面ありません。
+    現場では<strong>「もらった Promise に .then をつける」側</strong>が99%なので、読み方だけ押さえれば十分です。
+  </p>
+
+  <h2>async / await — 非同期を「同期のような顔」で書く</h2>
+  <p>
+    <code>.then</code> も連鎖すると読みにくい。そこで現代の主役 <strong>async / await</strong> の登場です。
+    ルールは2つだけ。
+  </p>
+  <ul>
+    <li><code>await 約束</code> と書くと、<strong>結果が出るまで待って、結果を取り出してくれる</strong></li>
+    <li><code>await</code> は <code>async</code> をつけた関数の中でしか使えない</li>
+  </ul>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const deliver = (item, ms) =>
+  new Promise((resolve) => setTimeout(() => resolve(item), ms));
+
+const main = async () => {        // async をつけた関数の中なら…
+  console.log("注文した");
+  const result = await deliver("🍜 ラーメン", 2000);  // await で待てる！
+  console.log(`${result} が届いた`);
+  const dessert = await deliver("🍮 プリン", 1000);
+  console.log(`${dessert} も届いた`);
+};
+
+main();</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: await の読み方</span>
+    <p>
+      <code>const result = await deliver(...)</code> は
+      「<strong>deliver の結果が出るまで待って、出たら result に入れる</strong>」と読みます。
+      見た目は普通の代入と同じ。だから読みやすい。
+      ただし「待っている間も JS 全体は止まっていない」（他のイベントは動く）ことだけ頭の隅に。
+    </p>
+  </div>
+
+  <h2>fetch — 本物のサーバーと話す</h2>
+  <p>
+    いよいよ実戦です。<code>fetch(URL)</code> は<strong>インターネット越しにデータを取りに行く</strong>命令で、
+    結果は Promise で返ってきます。つまり await で受け取れます。
+    GitHub が公開している本物の API を叩いてみましょう。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう（要インターネット）</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const main = async () => {
+  console.log("GitHub にユーザー情報を問い合わせ中…");
+
+  const response = await fetch("https://api.github.com/users/github");
+  const user = await response.json();  // 届いたデータをJSのオブジェクトに変換
+
+  console.log(`名前: ${user.name}`);
+  console.log(`フォロワー: ${user.followers}人`);
+};
+
+main();</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <p>
+    URL の <code>users/github</code> を <code>users/torvalds</code>（Linux を作った人）などに
+    変えて再実行してみてください。<strong>世界中のサーバーと自分のコードがつながる瞬間</strong>です。
+  </p>
+
+  <div class="note aside">
+    <span class="note-title">補足: response.json() にも await が要る理由</span>
+    <p>
+      サーバーからのデータは少しずつ届くので、「全部届いて変換し終わる」のを待つ必要があります。
+      だから fetch 系のコードは <code>await fetch(...)</code> → <code>await response.json()</code> の
+      <strong>await 2連発が定型文</strong>。丸ごと覚えてOKです。
+    </p>
+  </div>
+
+  <h2>失敗に備える — try / catch</h2>
+  <p>
+    ネットワークは失敗します。圏外、サーバーダウン、URLの打ち間違い。
+    <code>try { ... } catch (err) { ... }</code> で「<strong>失敗したらこっちを実行</strong>」と備えておくのが
+    非同期コードの作法です。
+  </p>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">わざと失敗させてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+const main = async () => {
+  try {
+    // 存在しないドメインに問い合わせ → 失敗する
+    const response = await fetch("https://sonzai-shinai-server.example");
+    const data = await response.json();
+    console.log(data);
+  } catch (err) {
+    console.error("取得に失敗しました。ネット環境を確認してね");
+    console.error(`原因: ${err.message}`);
+  }
+  console.log("プログラムは無事ここまで来られた");
+};
+
+main();</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <h2>練習問題</h2>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 5-1</span>
+      <p>
+        <code>deliver</code> を使って「カップ麺を注文 → 3秒待つ → できあがり、と表示」する
+        async 関数を書いてください。待っている間に「3分待つのだぞ」と表示されること。
+      </p>
+      <div class="demo">
+        <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">解答らん</span></div>
+        <textarea spellcheck="false">
+const deliver = (item, ms) =>
+  new Promise((resolve) => setTimeout(() => resolve(item), ms));
+
+// ここに async 関数 main を書いて、呼び出そう</textarea>
+        <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+        <pre class="demo-console"></pre>
+      </div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <div class="code-block"><pre><span class="kw">const</span> main = <span class="kw">async</span> () => {
+  console.<span class="fn">log</span>(<span class="st">"カップ麺にお湯を入れた"</span>);
+  console.<span class="fn">log</span>(<span class="st">"3分待つのだぞ"</span>);
+  <span class="kw">const</span> noodle = <span class="kw">await</span> <span class="fn">deliver</span>(<span class="st">"カップ麺"</span>, <span class="num">3000</span>);
+  console.<span class="fn">log</span>(<span class="st">`${noodle} できあがり！`</span>);
+};
+
+<span class="fn">main</span>();</pre></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 5-2</span>
+      <p>
+        GitHub API <code>https://api.github.com/users/ユーザー名</code> から、
+        好きなユーザーの <code>public_repos</code>（公開リポジトリ数）を取得して
+        <code>公開リポジトリ: ○個</code> と表示してください。try / catch で失敗にも備えること。
+      </p>
+      <div class="demo">
+        <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">解答らん</span></div>
+        <textarea spellcheck="false">
+const main = async () => {
+  // try / catch + fetch + await 2連発
+};
+
+main();</textarea>
+        <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+        <pre class="demo-console"></pre>
+      </div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <div class="code-block"><pre><span class="kw">const</span> main = <span class="kw">async</span> () => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">"https://api.github.com/users/octocat"</span>);
+    <span class="kw">const</span> user = <span class="kw">await</span> response.<span class="fn">json</span>();
+    console.<span class="fn">log</span>(<span class="st">`公開リポジトリ: ${user.public_repos}個`</span>);
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(<span class="st">"取得に失敗: "</span> + err.message);
+  }
+};
+
+<span class="fn">main</span>();</pre></div>
+      </div>
+    </details>
+  </div>
+
+  <section class="summary">
+    <h2>この章のまとめ</h2>
+    <ul>
+      <li>JS は一本道。待つ代わりに<strong>「終わったら呼んでね」と関数を預けて先へ進む</strong></li>
+      <li>Promise = 「あとで必ず結果を渡す」という<strong>約束の品</strong>。<code>.then</code> で受け取る</li>
+      <li><code>await</code> = 結果が出るまで待って取り出す。<strong><code>async</code> 関数の中だけ</strong>で使える</li>
+      <li>定型文: <code>const res = await fetch(URL)</code> → <code>const data = await res.json()</code></li>
+      <li>失敗に備えるのは <code>try / catch</code>。<strong>ネットワークは必ずいつか失敗する</strong></li>
+    </ul>
+  </section>
+
+  <div class="done-row">
+    <button class="done-btn" data-chapter="ch05">この章を読み終えた</button>
+  </div>
+
+  <nav class="pager">
+    <a href="ch04.html">
+      <span class="pager-dir">← PREV</span>
+      <span class="pager-title">第4章 ページを動かす</span>
+    </a>
+    <a class="next" href="ch06.html">
+      <span class="pager-dir">NEXT →</span>
+      <span class="pager-title">第6章 部品に分ける</span>
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <span>ゼロからのJavaScriptノート</span>
+    <span><a href="index.html">もくじへ戻る</a></span>
+  </footer>
+
+</div>
+<script defer src="assets/tutorial.js"></script>
+</body>
+</html>

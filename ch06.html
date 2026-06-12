@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6章 部品に分ける — ゼロからのJavaScriptノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;700&family=M+PLUS+1+Code:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <a href="index.html">📓 ゼロからのJavaScriptノート</a>
+    <span class="crumb">第6章 / 全7章</span>
+  </header>
+
+  <section class="chapter-hero">
+    <div class="chapter-no">06</div>
+    <div class="chapter-label">CHAPTER 06</div>
+    <h1>部品に分ける —<br><span class="marker">class・モジュール・Node.js</span></h1>
+    <p class="chapter-lead">
+      アプリのコードは数万行になります。1ファイルには書けません。
+      この章では、コードを<strong>部品に分けて組み立てる道具</strong>
+      — class とモジュール — を学び、最後にブラウザの外の世界（Node.js）へ踏み出します。
+      NestJS のコードを読む準備が整う章です。
+    </p>
+    <div class="chapter-meta"><span>⏱ 約50分</span><span>📚 前提: 第3章のオブジェクト</span></div>
+  </section>
+
+  <h2>class — データと処理をセットで設計する</h2>
+  <p>
+    第3章のオブジェクトは「データのまとまり」でした。
+    <strong>class はそこに「処理（メソッド）」も同梱して、同じ形のオブジェクトを量産する設計図</strong>です。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// class の解剖図</div>
+    <pre><span class="kw">class</span> <span class="fn">User</span> {
+  <span class="fn">constructor</span>(name, age) {   <span class="cm">// new された瞬間に呼ばれる初期化係</span>
+    <span class="kw">this</span>.name = name;         <span class="cm">// this = 「いま作られている自分自身」</span>
+    <span class="kw">this</span>.age = age;
+  }
+
+  <span class="fn">greet</span>() {                   <span class="cm">// メソッド = classに同梱された関数</span>
+    <span class="kw">return</span> <span class="st">`${this.name}です、${this.age}歳です`</span>;
+  }
+}
+
+<span class="kw">const</span> user = <span class="kw">new</span> <span class="fn">User</span>(<span class="st">"たなか"</span>, <span class="num">28</span>);  <span class="cm">// new で設計図から実物を作る</span>
+console.<span class="fn">log</span>(user.<span class="fn">greet</span>());</pre>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">ためしてみよう</span><span class="demo-badge">編集できるよ</span></div>
+    <textarea spellcheck="false">
+class BankAccount {
+  constructor(owner) {
+    this.owner = owner;
+    this.balance = 0;
+  }
+
+  deposit(amount) {
+    this.balance += amount;
+    return `${amount}円入金。残高${this.balance}円`;
+  }
+
+  withdraw(amount) {
+    if (amount > this.balance) {
+      return "残高不足です！";
+    }
+    this.balance -= amount;
+    return `${amount}円出金。残高${this.balance}円`;
+  }
+}
+
+const account = new BankAccount("たなか");
+console.log(account.deposit(1000));
+console.log(account.withdraw(300));
+console.log(account.withdraw(5000));</textarea>
+    <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+    <pre class="demo-console"></pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: this は「自分自身」</span>
+    <p>
+      class の中の <code>this</code> は「<strong>new で作られたそのオブジェクト自身</strong>」を指します。
+      <code>account.deposit(1000)</code> と呼べば、メソッドの中の <code>this</code> は <code>account</code>。
+      別の口座を作ればそちらを指します。設計図は1つ、実物（インスタンス）はいくつでも。
+    </p>
+  </div>
+
+  <p>
+    <code>class Dog extends Animal</code> のように <strong>extends</strong> と書くと、
+    別の class の機能を引き継げます（継承）。自分で書く機会は少なめですが、
+    NestJS のコードで <code>extends</code> を見たら「親の機能を引き継いでいるな」と読めればOKです。
+  </p>
+
+  <h2>モジュール — ファイルを分けて、つなぐ</h2>
+  <p>
+    コードをファイルに分けたら、ファイル同士で関数や class をやり取りする仕組みが要ります。
+    それが <strong>import / export</strong> です。
+    ルールはシンプル: <strong>渡す側が export、受け取る側が import</strong>。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// tax.js — 渡す側</div>
+    <pre><span class="kw">export</span> <span class="kw">const</span> taxIncluded = (price) => Math.<span class="fn">floor</span>(price * <span class="num">1.1</span>);
+<span class="kw">export</span> <span class="kw">const</span> TAX_RATE = <span class="num">0.1</span>;</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-caption">// main.js — 受け取る側</div>
+    <pre><span class="kw">import</span> { taxIncluded, TAX_RATE } <span class="kw">from</span> <span class="st">"./tax.js"</span>;
+
+console.<span class="fn">log</span>(<span class="fn">taxIncluded</span>(<span class="num">2980</span>));  <span class="cm">// 別ファイルの関数が使える！</span></pre>
+  </div>
+
+  <p>export には2種類あって、import の書き方が変わります。<strong>波カッコの有無</strong>がその目印です。</p>
+
+  <table>
+    <tr><th>種類</th><th>渡す側</th><th>受け取る側</th></tr>
+    <tr>
+      <td>名前つき export<br>（1ファイルに何個でも）</td>
+      <td><code>export const fn = ...</code></td>
+      <td><code>import { fn } from "..."</code></td>
+    </tr>
+    <tr>
+      <td>default export<br>（1ファイルに1個だけ）</td>
+      <td><code>export default App</code></td>
+      <td><code>import App from "..."</code><br>（波カッコなし・名前は自由）</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    <span class="note-title">先生メモ: ファイル冒頭の import は「部品リスト」</span>
+    <p>
+      React や NestJS のファイルは、冒頭に import がずらっと並びます。
+      あれは「<strong>このファイルが使う部品の調達リスト</strong>」。
+      読むときは全部理解しなくてOK。「ふむ、こういう部品を使うのね」と眺めて本文へ進むのがコツです。
+    </p>
+  </div>
+
+  <div class="note aside">
+    <span class="note-title">補足: このノートのデモで import が使えない理由</span>
+    <p>
+      import / export は「複数ファイル」の仕組みなので、1枚きりのデモ欄では動かせません。
+      ここは読んで理解できれば十分。次の Node.js のセクションで、実際にファイルを分けて動かす方法を案内します。
+    </p>
+  </div>
+
+  <h2>Node.js — ブラウザの外で動くJS</h2>
+  <p>
+    ここまで JS はブラウザの中で動かしてきました。
+    <strong>Node.js は、ブラウザなしで JS を動かすための実行環境</strong>です。
+    これにより JS でサーバー（NestJS はまさにこれ）やコマンドラインツールが作れます。
+  </p>
+  <table>
+    <tr><th></th><th>ブラウザのJS</th><th>Node.jsのJS</th></tr>
+    <tr><td>動く場所</td><td>Webページの中</td><td>パソコン・サーバー上で直接</td></tr>
+    <tr><td>できること</td><td>DOM操作、画面表示</td><td>ファイル読み書き、サーバー構築</td></tr>
+    <tr><td>document / window</td><td>ある</td><td><strong>ない</strong>（ページがないので）</td></tr>
+    <tr><td>言語仕様</td><td colspan="2">同じ JavaScript（この6章分は全部共通！）</td></tr>
+  </table>
+
+  <p>
+    インストールは <a href="https://nodejs.org/ja" target="_blank" rel="noopener">nodejs.org</a> から
+    LTS 版をダウンロードするだけ。入れたら、ターミナル（Mac: ターミナル.app / Windows: PowerShell）でこう動かします。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption"># ターミナルでの操作（$ は入力する印。打たなくてOK）</div>
+    <pre>$ node -v              <span class="cm"># バージョン確認。v22.x.x などと出れば成功</span>
+$ <span class="kw">echo</span> <span class="st">'console.log("Node の世界へようこそ")'</span> > hello.js
+$ node hello.js        <span class="cm"># JSファイルを実行！</span>
+Node の世界へようこそ</pre>
+  </div>
+
+  <h2>npm と package.json — 部品の宅配サービス</h2>
+  <p>
+    Node.js には <strong>npm</strong> という相棒がついてきます。
+    世界中の開発者が公開した部品（<strong>パッケージ</strong>）を取り寄せる仕組みで、
+    React も NestJS も npm で配布されています。
+  </p>
+  <p>
+    そして npm を使うプロジェクトには必ず <code>package.json</code> というファイルがあります。
+    これは<strong>プロジェクトの取扱説明書</strong>。現場で最初に読むファイルなので、読み方を覚えましょう。
+  </p>
+
+  <div class="code-block">
+    <div class="code-caption">// package.json の読み方（React プロジェクトの例）</div>
+    <pre>{
+  <span class="st">"name"</span>: <span class="st">"my-app"</span>,            <span class="cm">// プロジェクト名</span>
+  <span class="st">"scripts"</span>: {                 <span class="cm">// よく使うコマンドの登録簿</span>
+    <span class="st">"dev"</span>: <span class="st">"vite"</span>,             <span class="cm">//   npm run dev で開発サーバー起動</span>
+    <span class="st">"build"</span>: <span class="st">"vite build"</span>      <span class="cm">//   npm run build で本番用に変換</span>
+  },
+  <span class="st">"dependencies"</span>: {            <span class="cm">// このアプリが使っている部品一覧</span>
+    <span class="st">"react"</span>: <span class="st">"^19.0.0"</span>,
+    <span class="st">"react-dom"</span>: <span class="st">"^19.0.0"</span>
+  }
+}</pre>
+  </div>
+
+  <div class="note">
+    <span class="note-title">先生メモ: 知らないプロジェクトはまず package.json</span>
+    <p>
+      <code>dependencies</code> を見れば「何で作られたアプリか」、
+      <code>scripts</code> を見れば「どう動かすか」が分かります。
+      <code>npm install</code> で部品を取り寄せ、<code>npm run dev</code> で起動 — これが現場の朝の挨拶です。
+    </p>
+  </div>
+
+  <h2>練習問題</h2>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 6-1</span>
+      <p>
+        タスクを管理する class <code>TodoList</code> を作ってください。
+        <code>add(task)</code> でタスクを配列に追加、<code>count()</code> で件数を返すこと。
+        ヒント: constructor で <code>this.tasks = []</code> と空の配列を持たせます。
+      </p>
+      <div class="demo">
+        <div class="demo-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="demo-title">解答らん</span></div>
+        <textarea spellcheck="false">
+class TodoList {
+  // constructor と add と count を書こう
+}
+
+const list = new TodoList();
+list.add("牛乳を買う");
+list.add("JSの勉強");
+console.log(list.count());  // → 2 になれば正解
+console.log(list.tasks);</textarea>
+        <div class="demo-bar"><button class="run">▶ 実行</button><button class="reset">リセット</button></div>
+        <pre class="demo-console"></pre>
+      </div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <div class="code-block"><pre><span class="kw">class</span> <span class="fn">TodoList</span> {
+  <span class="fn">constructor</span>() {
+    <span class="kw">this</span>.tasks = [];
+  }
+
+  <span class="fn">add</span>(task) {
+    <span class="kw">this</span>.tasks.<span class="fn">push</span>(task);
+  }
+
+  <span class="fn">count</span>() {
+    <span class="kw">return</span> <span class="kw">this</span>.tasks.length;
+  }
+}</pre></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <div class="ex-body">
+      <span class="ex-tag">練習 6-2（読解問題）</span>
+      <p>次の import 文について、それぞれ「名前つき」か「default」かを答えてください。</p>
+      <div class="code-block"><pre><span class="kw">import</span> React <span class="kw">from</span> <span class="st">"react"</span>;                  <span class="cm">// ①</span>
+<span class="kw">import</span> { useState, useEffect } <span class="kw">from</span> <span class="st">"react"</span>; <span class="cm">// ②</span>
+<span class="kw">import</span> App <span class="kw">from</span> <span class="st">"./App"</span>;                    <span class="cm">// ③</span>
+<span class="kw">import</span> { Controller, Get } <span class="kw">from</span> <span class="st">"@nestjs/common"</span>; <span class="cm">// ④</span></pre></div>
+    </div>
+    <details>
+      <summary>答えを見る</summary>
+      <div>
+        <p>
+          ① default（波カッコなし） ② 名前つき（波カッコあり） ③ default ④ 名前つき。<br>
+          ②と④は本物の React / NestJS の import です。もう読めましたね。
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <section class="summary">
+    <h2>この章のまとめ</h2>
+    <ul>
+      <li>class = データ + 処理（メソッド）の<strong>設計図</strong>。<code>new</code> で実物を作る</li>
+      <li><code>this</code> = new で作られた<strong>自分自身</strong>。<code>extends</code> = 親の機能を引き継ぐ</li>
+      <li>渡す側が <code>export</code>、受け取る側が <code>import</code>。<strong>波カッコあり = 名前つき、なし = default</strong></li>
+      <li>Node.js = ブラウザの外で JS を動かす実行環境。<code>node ファイル名</code> で実行</li>
+      <li><code>package.json</code> はプロジェクトの取説。<strong>dependencies = 何製か、scripts = どう動かすか</strong></li>
+    </ul>
+  </section>
+
+  <div class="done-row">
+    <button class="done-btn" data-chapter="ch06">この章を読み終えた</button>
+  </div>
+
+  <nav class="pager">
+    <a href="ch05.html">
+      <span class="pager-dir">← PREV</span>
+      <span class="pager-title">第5章 待つ技術</span>
+    </a>
+    <a class="next" href="ch07.html">
+      <span class="pager-dir">NEXT →</span>
+      <span class="pager-title">第7章 卒業制作: ReactとNestJSを「読む」</span>
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <span>ゼロからのJavaScriptノート</span>
+    <span><a href="index.html">もくじへ戻る</a></span>
+  </footer>
+
+</div>
+<script defer src="assets/tutorial.js"></script>
+</body>
+</html>
